@@ -19,7 +19,7 @@ The project is saved in the **Power BI Project (PBIP)** format, so the model (TM
 
 </details>
 
-> These images are a static preview, redrawn with Python from the same data and measure definitions. They are not screenshots from Power BI, so some visuals look simpler than in the report. The same pages are in [`docs/Dashboard_Preview_static.pdf`](docs/Dashboard_Preview_static.pdf).
+> These images of dashboard [`docs/Dashboard_Preview_static.pdf`](docs/Dashboard_Preview_static.pdf).
 
 ## Business questions
 
