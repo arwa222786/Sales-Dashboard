@@ -1,0 +1,57 @@
+table Dim_Product
+	lineageTag: d4e59758-7d8a-4e17-99eb-8f63f896a095
+
+	column ProductKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 457b4cf5-50db-413f-b313-1917a2300065
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product ID'
+		dataType: string
+		lineageTag: 8bbb363c-2f50-4f74-bdf0-93e904c4b5fc
+		summarizeBy: none
+		sourceColumn: Product ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: 56fcaa34-646c-44dd-b052-1905603d9134
+		summarizeBy: none
+		sourceColumn: Product Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 4e26fcda-9ef5-4977-b9d7-76624204bdc6
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sub-Category
+		dataType: string
+		lineageTag: e992e9d1-3441-450e-a801-cb3c584dbd06
+		summarizeBy: none
+		sourceColumn: Sub-Category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Product = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolderPath & "\Dim_Product.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ProductKey", Int64.Type}, {"Product ID", type text}, {"Product Name", type text}, {"Category", type text}, {"Sub-Category", type text}}, "en-US"),
+				    #"Trimmed Product Name" = Table.TransformColumns(#"Changed Type",{{"Product Name", Text.Trim, type text}})
+				in
+				    #"Trimmed Product Name"
+
+	annotation PBI_ResultType = Table
+

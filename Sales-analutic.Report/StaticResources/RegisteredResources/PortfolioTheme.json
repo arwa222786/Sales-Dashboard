@@ -1,0 +1,23 @@
+{
+  "name": "Superstore Portfolio",
+  "dataColors": [
+    "#1F6FEB",
+    "#14B8A6",
+    "#F59E0B",
+    "#7C5CFC",
+    "#E5484D",
+    "#94A3B8",
+    "#2FA66B",
+    "#EC4899"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1E293B",
+  "tableAccent": "#1F6FEB",
+  "good": "#2FA66B",
+  "neutral": "#F59E0B",
+  "bad": "#E5484D",
+  "maximum": "#1F6FEB",
+  "center": "#F59E0B",
+  "minimum": "#BFD7FF",
+  "null": "#CBD5E1"
+}

@@ -1,0 +1,173 @@
+table _Measures
+	lineageTag: 8bc14dc0-dd59-4a3f-8abd-357e8b75665f
+
+	/// Sum of Sales (order-date context).
+	measure 'Total Sales' =
+			SUM(Fact_Sales[Sales])
+		formatString: \$#,0.00
+		displayFolder: 1 Sales
+		lineageTag: aac73122-97ea-4f61-9684-e1ef1593ffae
+
+	/// Units sold.
+	measure 'Total Quantity' =
+			SUM(Fact_Sales[Quantity])
+		formatString: #,0
+		displayFolder: 1 Sales
+		lineageTag: 57583b80-0fff-495a-8a41-6f9a09409acb
+
+	/// Distinct Order IDs.
+	measure 'Total Orders' =
+			DISTINCTCOUNT(Fact_Sales[Order ID])
+		formatString: #,0
+		displayFolder: 1 Sales
+		lineageTag: 527f3058-51ac-4acd-994a-7d4ee12b72e1
+
+	/// Fact rows (order lines). Includes Row ID 3407.
+	measure 'Total Order Lines' =
+			COUNTROWS(Fact_Sales)
+		formatString: #,0
+		displayFolder: 1 Sales
+		lineageTag: c7f0b54d-28af-4414-88cd-03d84bd29245
+
+	/// Distinct customers with sales in context.
+	measure 'Total Customers' =
+			DISTINCTCOUNT(Fact_Sales[Customer ID])
+		formatString: #,0
+		displayFolder: 1 Sales
+		lineageTag: 017948f1-c6f2-4f6b-a9c2-fa00a5ddf525
+
+	/// Sales per order.
+	measure 'Average Order Value' =
+			DIVIDE([Total Sales], [Total Orders])
+		formatString: \$#,0.00
+		displayFolder: 1 Sales
+		lineageTag: 77373480-ae04-4f4a-b99d-b0a8bf3fb9d4
+
+	/// Sales using the inactive ship-date relationship.
+	measure 'Sales by Ship Date' =
+			CALCULATE([Total Sales], USERELATIONSHIP(Fact_Sales[ShipDateKey], Dim_Date[DateKey]))
+		formatString: \$#,0.00
+		displayFolder: 1 Sales
+		lineageTag: 4631a9e4-3951-416e-a757-1f7eb3a6b55e
+
+	/// Sum of Profit, loss-making lines included.
+	measure 'Total Profit' =
+			SUM(Fact_Sales[Profit])
+		formatString: \$#,0.00
+		displayFolder: 2 Profit
+		lineageTag: 3ddb36f9-6749-48a5-b083-93204c469b2d
+
+	/// Profit divided by Sales.
+	measure 'Profit Margin %' =
+			DIVIDE([Total Profit], [Total Sales])
+		formatString: 0.0%
+		displayFolder: 2 Profit
+		lineageTag: dde2df80-8d68-43ed-b059-c0d5237d8e7e
+
+	/// Simple average of line-level discount.
+	measure 'Average Discount %' =
+			AVERAGE(Fact_Sales[Discount])
+		formatString: 0.0%
+		displayFolder: 2 Profit
+		lineageTag: 24c6d8aa-d199-4a67-885e-8b1f075c719b
+
+	/// Sales in the same period last year.
+	measure 'Sales PY' =
+			CALCULATE([Total Sales], SAMEPERIODLASTYEAR(Dim_Date[Date]))
+		formatString: \$#,0.00
+		displayFolder: 3 Time Intelligence
+		lineageTag: 88ea362b-cedc-406f-85f1-5ae98789eb37
+
+	/// Year-over-year Sales growth. Blank when there are no sales in the selected period.
+	measure 'Sales YoY %' =
+			IF(ISBLANK([Total Sales]), BLANK(), DIVIDE([Total Sales] - [Sales PY], [Sales PY]))
+		formatString: 0.0%
+		displayFolder: 3 Time Intelligence
+		lineageTag: 8f9b8c7f-47a7-407c-b948-b0e4f78b3acf
+
+	/// Profit in the same period last year.
+	measure 'Profit PY' =
+			CALCULATE([Total Profit], SAMEPERIODLASTYEAR(Dim_Date[Date]))
+		formatString: \$#,0.00
+		displayFolder: 3 Time Intelligence
+		lineageTag: 27ae6bd1-78ab-4f89-9347-19c770649b86
+
+	/// Year-over-year Profit change, relative to the absolute prior value. Blank when there is no profit value in the selected period.
+	measure 'Profit YoY %' =
+			IF(ISBLANK([Total Profit]), BLANK(), DIVIDE([Total Profit] - [Profit PY], ABS([Profit PY])))
+		formatString: 0.0%
+		displayFolder: 3 Time Intelligence
+		lineageTag: b8fc3305-718f-4335-a0c8-23536c087005
+
+	/// Average days between order and ship date per line.
+	measure 'Average Ship Days' =
+			AVERAGEX(Fact_Sales, DATEDIFF(DATE(INT(Fact_Sales[OrderDateKey]/10000), MOD(INT(Fact_Sales[OrderDateKey]/100),100), MOD(Fact_Sales[OrderDateKey],100)), DATE(INT(Fact_Sales[ShipDateKey]/10000), MOD(INT(Fact_Sales[ShipDateKey]/100),100), MOD(Fact_Sales[ShipDateKey],100)), DAY))
+		formatString: 0.0
+		displayFolder: 4 Fulfilment
+		lineageTag: bfb3ab8a-0a83-4343-b4d9-f764befb4f54
+
+	/// Order lines with negative profit.
+	measure 'Loss-Making Lines' =
+			CALCULATE(COUNTROWS(Fact_Sales), Fact_Sales[Profit] < 0)
+		formatString: #,0
+		displayFolder: 5 Loss Analysis
+		lineageTag: 15546378-03b6-4886-9070-1843d156a5c7
+
+	/// Share of order lines that lose money.
+	measure 'Loss Rate %' =
+			DIVIDE([Loss-Making Lines], [Total Order Lines])
+		formatString: 0.0%
+		displayFolder: 5 Loss Analysis
+		lineageTag: 73c3a2e8-cae6-4fce-8125-f8b645092472
+
+	/// Absolute value of profit on loss-making lines (positive number).
+	measure 'Total Loss' =
+			-CALCULATE(SUM(Fact_Sales[Profit]), Fact_Sales[Profit] < 0)
+		formatString: \$#,0.00
+		displayFolder: 5 Loss Analysis
+		lineageTag: 982bcdc6-87cc-4586-ba1e-148b084cf8cc
+
+	/// Sales on lines with negative profit.
+	measure 'Sales on Loss-Making Lines' =
+			CALCULATE([Total Sales], Fact_Sales[Profit] < 0)
+		formatString: \$#,0.00
+		displayFolder: 5 Loss Analysis
+		lineageTag: 9340d06a-0acf-43e9-955b-8687ccf65583
+
+	/// Products whose net profit in the current context is negative (rounded to 4 decimals to ignore floating-point noise).
+	measure 'Loss-Making Products' =
+			COUNTROWS(FILTER(VALUES(Dim_Product[ProductKey]), ROUND([Total Profit], 4) < 0))
+		formatString: #,0
+		displayFolder: 5 Loss Analysis
+		lineageTag: 6fe02edf-41fb-4c51-982f-96e6803a32de
+
+	/// Sub-categories whose net profit in the current context is negative.
+	measure 'Loss-Making Sub-Categories' =
+			COUNTROWS(FILTER(VALUES(Dim_Product[Sub-Category]), ROUND([Total Profit], 4) < 0))
+		formatString: #,0
+		displayFolder: 5 Loss Analysis
+		lineageTag: 48262f7a-e4e5-4b11-9207-df0f7b017979
+
+	/// Sum of net profit across products whose net profit is negative (negative number).
+	measure 'Net Loss of Loss-Making Products' =
+			SUMX(FILTER(VALUES(Dim_Product[ProductKey]), ROUND([Total Profit], 4) < 0), [Total Profit])
+		formatString: \$#,0.00
+		displayFolder: 5 Loss Analysis
+		lineageTag: 096f2718-26ac-4011-b165-a744a64ca614
+
+	column Dummy
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5d4c005f-4c9d-4190-bc91-952c8f453e19
+		summarizeBy: none
+		sourceColumn: [Dummy]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("Dummy", 1)
+
+	annotation PBI_Id = c29c23e550184c74987ee75bf35be2fd
+

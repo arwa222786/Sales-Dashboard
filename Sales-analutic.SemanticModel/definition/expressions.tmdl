@@ -1,0 +1,9 @@
+expression ExcelFilePath = "C:\Data\Superstore_StarSchema.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 16f223a7-0be3-4a22-9fd6-f54957496e74
+
+	annotation PBI_ResultType = Text
+
+expression CsvFolderPath = "C:\Data\Superstore_CSV" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7134c46d-7377-416d-a50c-d5a9f270a0bd
+
+	annotation PBI_ResultType = Text

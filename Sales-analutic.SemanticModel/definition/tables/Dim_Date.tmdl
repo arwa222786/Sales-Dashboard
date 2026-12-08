@@ -1,0 +1,103 @@
+table Dim_Date
+	dataCategory: Time
+	lineageTag: 59f28aad-0437-479a-8589-43fa45fd15fd
+
+	column DateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 61414458-51c1-4c16-88e1-1dd0fc556660
+		summarizeBy: none
+		sourceColumn: DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-MM-dd
+		lineageTag: 99c2fafb-d487-4112-8486-8aa6f44bedff
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: d3898652-a09f-42c1-bce3-5c00094c1d56
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: 35ede95c-9465-4212-9263-c4053fef8c48
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month No'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1550f319-013f-42ee-bdc5-e50dddfd28bb
+		summarizeBy: none
+		sourceColumn: Month No
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: afabf0c7-99f1-4248-aec3-6354a092d8be
+		summarizeBy: none
+		sortByColumn: 'Month No'
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year-Month
+		dataType: dateTime
+		formatString: yyyy-MM
+		lineageTag: 5140a270-750d-4278-a737-3205346fb5d4
+		summarizeBy: none
+		sourceColumn: Year-Month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Weekday
+		dataType: string
+		lineageTag: 0fafed7b-7686-4d02-a147-9cc1c5bfb96b
+		summarizeBy: none
+		sortByColumn: 'Weekday No'
+		sourceColumn: Weekday
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Weekday No'
+		dataType: int64
+		formatString: 0
+		lineageTag: e8a4cc8b-88e3-40a7-89e5-29a88f2110e9
+		summarizeBy: none
+		sourceColumn: Weekday No
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolderPath & "\Dim_Date.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"DateKey", Int64.Type}, {"Date", type date}, {"Year", Int64.Type}, {"Quarter", type text}, {"Month No", Int64.Type}, {"Month", type text}, {"Year-Month", type text}, {"Weekday", type text}}, "en-US"),
+				    #"Year-Month as Date" = Table.TransformColumns(#"Changed Type",{{"Year-Month", each Date.FromText(_ & "-01", [Format="yyyy-MM-dd", Culture="en-US"]), type date}}),
+				    #"Added Weekday No" = Table.AddColumn(#"Year-Month as Date", "Weekday No", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type)
+				in
+				    #"Added Weekday No"
+
+	annotation PBI_ResultType = Table
+

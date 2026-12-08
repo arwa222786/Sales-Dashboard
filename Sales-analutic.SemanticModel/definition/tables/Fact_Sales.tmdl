@@ -1,0 +1,123 @@
+table Fact_Sales
+	lineageTag: b8681020-e97a-45db-b789-a0ad1b1d412c
+
+	column 'Row ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 44d1f928-b6b8-41c3-811e-120452a3c695
+		summarizeBy: none
+		sourceColumn: Row ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order ID'
+		dataType: string
+		lineageTag: aea683ed-de10-44ae-8a82-d9158808f519
+		summarizeBy: none
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 366a5afc-f8d3-4836-9d13-2a0d151971f6
+		summarizeBy: none
+		sourceColumn: OrderDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 909e5b72-d30f-4f1f-b739-6c627015b87e
+		summarizeBy: none
+		sourceColumn: ShipDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: a2ed6eed-7766-4a0f-a7f3-348b70e92bb0
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductKey
+		dataType: int64
+		formatString: 0
+		lineageTag: e53ce63c-a9c3-4e03-b02d-47984a623d0b
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column GeoKey
+		dataType: int64
+		formatString: 0
+		lineageTag: efe065b3-dbd0-4847-8ca8-924133d1ed70
+		summarizeBy: none
+		sourceColumn: GeoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipModeKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a7d6a01-bb93-4a31-8d09-ea3cff2e48c9
+		summarizeBy: none
+		sourceColumn: ShipModeKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales
+		dataType: double
+		lineageTag: 70defaa2-526d-469e-b533-35a87557073d
+		summarizeBy: sum
+		sourceColumn: Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 82b59454-4938-4c6c-95cd-1e7d3fdd2522
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Discount
+		dataType: double
+		formatString: 0%
+		lineageTag: e4361c89-c375-4646-978c-1500fb03d0eb
+		summarizeBy: average
+		sourceColumn: Discount
+
+		annotation SummarizationSetBy = Automatic
+
+	column Profit
+		dataType: double
+		lineageTag: 2fade06e-9033-4304-a340-5974f117163c
+		summarizeBy: sum
+		sourceColumn: Profit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Fact_Sales = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolderPath & "\Fact_Sales.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Row ID", Int64.Type}, {"Order ID", type text}, {"OrderDateKey", Int64.Type}, {"ShipDateKey", Int64.Type}, {"Customer ID", type text}, {"ProductKey", Int64.Type}, {"GeoKey", Int64.Type}, {"ShipModeKey", Int64.Type}, {"Sales", type number}, {"Quantity", Int64.Type}, {"Discount", type number}, {"Profit", type number}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

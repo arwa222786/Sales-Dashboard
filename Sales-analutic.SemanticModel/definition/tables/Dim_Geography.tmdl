@@ -1,0 +1,65 @@
+table Dim_Geography
+	lineageTag: 0a4987c3-678b-4efc-b130-d7548ab18660
+
+	column GeoKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 9ba2687a-259c-4548-a883-166b046ede87
+		summarizeBy: none
+		sourceColumn: GeoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 9891ee9f-3bf3-4eee-be2e-75c67110f279
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 8f82b544-7473-4b7b-ac34-5a489aa9ddcd
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: 4d798c0a-c51d-4f5d-a7a2-918226cf52eb
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 3bdc2aa4-7040-4e98-b087-4b54ba15846d
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Postal Code'
+		dataType: string
+		lineageTag: 0ec6cec6-74aa-47c4-ac01-5f4a419eee97
+		summarizeBy: none
+		sourceColumn: Postal Code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Geography = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolderPath & "\Dim_Geography.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"GeoKey", Int64.Type}, {"Country", type text}, {"Region", type text}, {"State", type text}, {"City", type text}, {"Postal Code", Int64.Type}}, "en-US"),
+				    #"Postal Code as Text" = Table.TransformColumns(#"Changed Type",{{"Postal Code", each Text.PadStart(Text.From(_, "en-US"), 5, "0"), type text}})
+				in
+				    #"Postal Code as Text"
+
+	annotation PBI_ResultType = Table
+

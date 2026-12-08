@@ -1,0 +1,25 @@
+relationship AutoDetected_526bc487-134b-42f6-833d-417c6c718efc
+	fromColumn: Fact_Sales.ProductKey
+	toColumn: Dim_Product.ProductKey
+
+relationship AutoDetected_7b0b45c7-11b1-41ec-9d80-22716fc2a551
+	fromColumn: Fact_Sales.ShipModeKey
+	toColumn: Dim_ShipMode.ShipModeKey
+
+relationship AutoDetected_deb81456-84db-405f-8184-505861be9d31
+	fromColumn: Fact_Sales.GeoKey
+	toColumn: Dim_Geography.GeoKey
+
+relationship b7e2fe70-8397-4548-8df8-043e87be874b
+	fromColumn: Fact_Sales.'Customer ID'
+	toColumn: Dim_Customer.'Customer ID'
+
+relationship 1a8ecce3-1abc-4090-b008-74ddd5e8c76f
+	fromColumn: Fact_Sales.OrderDateKey
+	toColumn: Dim_Date.DateKey
+
+relationship 3ab44b65-c3c3-45ef-920e-44de778a825a
+	fromColumn: Fact_Sales.ShipDateKey
+	toColumn: Dim_Date.DateKey
+	isActive: false
+
